@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Telefondan abonelik ekle — MD IPTV / Md-IpTv Pro</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root { --bg:#0b1220; --panel:#14213d; --navy:#1f3a68; --pap:#ff8f3f; --txt:#fff; --mut:#9fb0d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 22px 18px 40px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  header img { width:44px; height:44px; border-radius:10px; }
+  h1 { font-size: 22px; margin: 0; }
+  p.lead { color: var(--mut); margin: 6px 0 18px; line-height:1.45; }
+  .card { background: var(--panel); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  label { display:block; font-size:14px; color:var(--mut); margin: 12px 0 6px; }
+  input { width:100%; font-size:17px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--navy); background:#0f1a33; color:#fff; outline:none; }
+  input:focus { border-color: var(--pap); }
+  .two { display:grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; text-transform: uppercase; }
+  button { width:100%; margin-top: 18px; padding: 14px; font-size: 18px; font-weight: 700; border:3px solid var(--pap); border-radius: 12px; background: var(--navy); color:#fff; }
+  button:disabled { opacity: .6; }
+  #msg { margin-top: 14px; min-height: 22px; font-size: 16px; line-height:1.4; }
+  .ok { color: #8fe3a5; } .err { color: #ff9f9f; }
+  small, .note { color: var(--mut); font-size: 13px; line-height: 1.45; }
+  a { color: #ffb27a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="logo.png" alt=""><h1>Telefondan abonelik ekle</h1></header>
+  <p class="lead">TV'de <b>Abonelik ekle › 📱 Telefondan ekle</b> ekranındaki QR kodu okuttuysanız kod ve anahtar hazır gelir. Abonelik bilgilerinizi yazıp gönderin; TV birkaç saniyede alır.</p>
+
+  <div class="card">
+    <div class="two">
+      <div><label>Kod (TV'de)</label><input id="c" class="code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="123 456"></div>
+      <div><label>Anahtar (TV'de)</label><input id="k" class="code" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="ABCD EFGH JK"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Ad (isteğe bağlı)</label><input id="n" autocomplete="off" placeholder="Örn. Ev aboneliği">
+    <label>Sunucu ya da tam bağlantı</label><input id="s" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="http://ornek.com:8080">
+    <small>…/get.php?username=…&amp;password=… biçimindeki tam bağlantıyı yapıştırırsanız kullanıcı adı ve şifre kendiliğinden dolar.</small>
+    <label>Kullanıcı adı</label><input id="u" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label>Şifre</label><input id="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button id="go">TV'ye gönder</button>
+    <div id="msg"></div>
+  </div>
+
+  <p class="note">🔒 Bilgileriniz bu sayfada, TV'nin gösterdiği anahtarla şifrelenir. Anahtar sunucuya hiç gönderilmez; sunucu yalnızca okuyamadığı şifreli veriyi TV alana kadar (en çok 10 dakika) tutar, TV alınca silinir.
+  Uygulama yalnızca bir oynatıcıdır; içerik sağlamaz. Yasal olarak sahip olduğunuz aboneliği ekleyin. <a href="./#gizlilik">Gizlilik politikası</a></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://vgmuosnifouzlyayrori.supabase.co/rest/v1/rpc/mdiptv_pair_put';
+  var KEY = 'sb_publishable_dzqGaj07iBNnh3NnitfumA_ZsGSzFAF';
+  function sha256(ascii) {
+    function rr(v, n) { return (v >>> n) | (v << (32 - n)); }
+    var maxWord = Math.pow(2, 32), result = '', words = [], i, j;
+    var str = unescape(encodeURIComponent(ascii)), bitLen = str.length * 8;
+    var hash = [], k = [], primeCounter = 0, isComposite = {};
+    for (var cand = 2; primeCounter < 64; cand++) {
+      if (!isComposite[cand]) {
+        for (i = 0; i < 313; i += cand) isComposite[i] = cand;
+        hash[primeCounter] = (Math.pow(cand, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(cand, 1 / 3) * maxWord) | 0;
+      }
+    }
+    hash = hash.slice(0, 8);
+    str += '\x80';
+    while (str.length % 64 - 56) str += '\x00';
+    for (i = 0; i < str.length; i++) {
+      j = str.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((bitLen / maxWord) | 0);
+    words[words.length] = (bitLen);
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var temp1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+          (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; result += ((b < 16) ? 0 : '') + b.toString(16); }
+    return result;
+  }
+  function $(id) { return document.getElementById(id); }
+  function stream(key, bin) {
+    var out = '', blk = '';
+    for (var i = 0; i < bin.length; i++) {
+      if (i % 32 === 0) { var h = sha256(key + ':' + (i / 32)); blk = ''; for (var j = 0; j < 64; j += 2) blk += String.fromCharCode(parseInt(h.substr(j, 2), 16)); }
+      out += String.fromCharCode(bin.charCodeAt(i) ^ blk.charCodeAt(i % 32));
+    }
+    return out;
+  }
+  function seal(obj, key) {
+    var c = btoa(stream(key, unescape(encodeURIComponent(JSON.stringify(obj)))));
+    return { v: 1, c: c, m: sha256(key + ':mac:' + c) };
+  }
+  function cleanCode(v) { return String(v || '').replace(/\D/g, ''); }
+  function cleanKey(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  // Tam Xtream bağlantısını ayrıştır
+  function parseLink(v) {
+    var m = String(v || '').trim().match(/^(https?:\/\/[^\/?#]+)(?:\/[^?#]*)?\?(.*)$/i);
+    if (!m) return null;
+    var q = {}; m[2].split('&').forEach(function (kv) { var a = kv.split('='); q[decodeURIComponent(a[0] || '').toLowerCase()] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); });
+    if (!q.username || !q.password) return null;
+    return { s: m[1], u: q.username, p: q.password };
+  }
+  // QR: #c=123456&k=ABCDEFGHJK (# sonrası sunucuya gitmez)
+  var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) h[a[0]] = decodeURIComponent(a[1] || ''); });
+  if (h.c) $('c').value = cleanCode(h.c);
+  if (h.k) $('k').value = cleanKey(h.k);
+  if (h.c && h.k) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  $('s').addEventListener('change', function () { var l = parseLink(this.value); if (l) { this.value = l.s; $('u').value = l.u; $('p').value = l.p; } });
+
+  function say(t, cls) { var m = $('msg'); m.textContent = t; m.className = cls || ''; }
+  $('go').addEventListener('click', function () {
+    var code = cleanCode($('c').value), key = cleanKey($('k').value);
+    var l = parseLink($('s').value);
+    var d = { n: $('n').value.trim(), s: l ? l.s : $('s').value.trim(), u: l ? l.u : $('u').value.trim(), p: l ? l.p : $('p').value };
+    if (code.length !== 6) return say('Kod 6 haneli olmalı (TV ekranında yazıyor).', 'err');
+    if (key.length !== 10) return say('Anahtar 10 karakter olmalı (TV ekranında yazıyor).', 'err');
+    if (!/^https?:\/\//i.test(d.s)) d.s = 'http://' + d.s;
+    if (!d.u || !d.p || d.s.length < 10) return say('Sunucu, kullanıcı adı ve şifre gerekli.', 'err');
+    var payload = seal(d, sha256('mdiptv-pair:' + code + ':' + key));
+    var b = $('go'); b.disabled = true; say('Gönderiliyor…');
+    var x = new XMLHttpRequest(); x.open('POST', URL_, true); x.timeout = 15000;
+    x.setRequestHeader('apikey', KEY); x.setRequestHeader('Authorization', 'Bearer ' + KEY); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      b.disabled = false;
+      var r = ''; try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (r === 'ok') { say('✓ Gönderildi. TV birkaç saniye içinde bilgileri alıp bağlantıyı deneyecek.', 'ok'); $('p').value = ''; }
+      else if (r === 'yok') say('Bu kod geçersiz, süresi dolmuş ya da zaten kullanılmış. TV\'de OK ile yeni kod alın.', 'err');
+      else say('Gönderilemedi (' + x.status + '). Biraz sonra yeniden deneyin.', 'err');
+    };
+    x.onerror = x.ontimeout = function () { b.disabled = false; say('İnternet bağlantısı yok.', 'err'); };
+    x.send(JSON.stringify({ p_code: code, p_payload: payload }));
+  });
+})();
+</script>
+</body>
+</html>
